@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>DeutschCoach PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#060810;font-family:'DM Sans',sans-serif;color:#e2e8f0;overscroll-behavior:none}
+input,button{font-family:'DM Sans',sans-serif}
+button{cursor:pointer;border:none;background:none}
+input{outline:none}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:#1e2035;border-radius:2px}
+/* LAYOUT */
+#wrap{max-width:480px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative;background:#060810}
+.page{display:none;flex:1;overflow-y:auto;padding:14px 14px 84px}
+.page.show{display:block}
+/* AUTH */
+#authPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:20px;background:#060810}
+.acard{background:#101326;border:1px solid #1e2035;border-radius:22px;padding:22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:13px}
+.atabs{display:flex;background:#151828;border-radius:11px;padding:3px}
+.atabs button{flex:1;padding:9px;border-radius:9px;font-weight:700;font-size:13px;color:#5a6478;transition:all .2s}
+.atabs button.on{background:#101326;color:#00e5c3}
+.flb{font-size:10px;color:#5a6478;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.inp{width:100%;padding:12px 14px;border-radius:11px;background:#151828;border:1px solid #1e2035;color:#e2e8f0;font-size:14px;transition:border-color .2s}
+.inp:focus{border-color:#00e5c3}
+.btnG{width:100%;padding:13px;border-radius:13px;background:linear-gradient(135deg,rgba(0,229,195,.18),rgba(124,106,247,.13));border:1px solid rgba(0,229,195,.38);color:#00e5c3;font-weight:800;font-size:15px;transition:opacity .2s}
+.errBox{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:8px 12px;font-size:12px;color:#f87171;display:none}
+/* HEADER */
+#hdr{background:rgba(10,12,24,.96);backdrop-filter:blur(18px);border-bottom:1px solid #1e2035;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:50}
+.logo{font-family:'Playfair Display',serif;font-size:17px;font-weight:900;color:#e2e8f0}
+.logo em{color:#00e5c3;font-style:normal}
+.logo sup{font-size:8px;color:#7c6af7;font-weight:800;letter-spacing:2px;margin-left:3px;font-family:'DM Sans',sans-serif}
+/* NAV */
+#nav{background:rgba(10,12,24,.97);backdrop-filter:blur(18px);border-top:1px solid #1e2035;display:flex;flex-shrink:0;z-index:50}
+#nav button{flex:1;padding:7px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:#5a6478;transition:color .2s}
+#nav button.on{color:#00e5c3;font-weight:800}
+.ni{font-size:18px;line-height:1}
+.ndot{width:14px;height:2px;background:#00e5c3;border-radius:2px;display:none}
+#nav button.on .ndot{display:block}
+/* CARDS */
+.card{background:#101326;border:1px solid #1e2035;border-radius:18px;padding:15px;margin-bottom:12px}
+.hcard{background:linear-gradient(135deg,#101326,#090d20);border-radius:20px;padding:17px;position:relative;overflow:hidden;margin-bottom:13px}
+/* BARS */
+.bar{height:6px;background:#151828;border-radius:3px;overflow:hidden}
+.barf{height:100%;border-radius:3px;transition:width 1s ease}
+/* CHIPS */
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700}
+/* UNIT CARDS */
+.ucard{background:#101326;border-radius:18px;padding:13px;margin-bottom:10px}
+.ttag{background:#151828;color:#5a6478;padding:2px 8px;border-radius:8px;font-size:10px;display:inline-block;margin:2px}
+/* LESSON PANEL */
+.lpanel{background:linear-gradient(135deg,#101326,#090d20);border:1px solid rgba(0,229,195,.22);border-radius:16px;padding:13px;margin-bottom:8px}
+.gtext{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#e2e8f0;line-height:1.3;margin:7px 0 5px}
+/* STATUS BAR */
+.sbar{text-align:center;padding:10px 14px;background:#101326;border-radius:12px;font-size:12px;color:#5a6478;border:1px solid #1e2035;margin-bottom:8px;transition:all .3s}
+.sbar.sp{color:#00e5c3;border-color:rgba(0,229,195,.28)}
+.sbar.li{color:#f87171;border-color:rgba(248,113,113,.38);animation:pulseRed 1.5s infinite}
+/* MESSAGES */
+.msgs{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.ubub{display:flex;justify-content:flex-end;animation:fU .3s ease}
+.ubub .b{background:linear-gradient(135deg,#7c6af7,#4f3fcf);border-radius:15px 15px 3px 15px;padding:9px 13px;max-width:78%;color:#fff;font-size:13px;line-height:1.5}
+.abub{display:flex;gap:8px;align-items:flex-start;animation:fU .3s ease}
+.av{width:28px;height:28px;border-radius:9px;background:#101326;border:1px solid #1e2035;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.amsg{background:#101326;border:1px solid #1e2035;border-radius:3px 14px 14px 14px;padding:11px 13px;max-width:82%;display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.5}
+.fbcard{border-radius:3px 15px 15px 15px;padding:13px;display:flex;flex-direction:column;gap:7px;animation:fU .3s ease}
+.wchip{padding:2px 8px;border-radius:9px;font-size:11px;font-weight:600;display:inline-block;margin:2px}
+/* MIC BUTTON */
+.micbtn{width:44px;height:44px;border-radius:12px;background:rgba(0,229,195,.13);border:1px solid rgba(0,229,195,.38);color:#00e5c3;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none;-webkit-user-select:none;transition:all .2s}
+.micbtn.li{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.55);color:#f87171;animation:pulseRed 1.2s infinite}
+/* TYPING */
+.typdots{display:flex;gap:5px;padding:10px 14px;background:#101326;border:1px solid #1e2035;border-radius:3px 13px 13px 13px;align-items:center}
+.tdot{width:5px;height:5px;border-radius:50%;background:#00e5c3;animation:bounce 1.2s infinite}
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.mbox{background:#101326;border:1px solid #1e2035;border-radius:20px;padding:22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:13px}
+/* SCENARIO GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.sbtn{background:#101326;border-radius:15px;padding:13px 11px;text-align:left;display:flex;flex-direction:column;gap:4px;width:100%;transition:opacity .2s}
+.sbtn:active{opacity:.75}
+/* PHOTO */
+.phlabel{background:#101326;border:2px dashed #1e2035;border-radius:16px;padding:20px;text-align:center;cursor:pointer;display:block;margin-bottom:12px}
+/* SETUP */
+#setupPage{min-height:100vh;background:#060810;display:none;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:15px}
+#setupPage.show{display:flex}
+/* BLOBS */
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+/* ANIMATIONS */
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+@keyframes fU{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.3)}50%{box-shadow:0 0 0 8px rgba(248,113,113,0)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.fl{animation:floatY 3s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<!-- BLOBS (always visible) -->
+<div class="blob" style="top:-20%;left:-10%;width:60vw;height:60vw;background:radial-gradient(rgba(0,229,195,.07),transparent)"></div>
+<div class="blob" style="bottom:-20%;right:-10%;width:50vw;height:50vw;background:radial-gradient(rgba(124,106,247,.06),transparent)"></div>
+
+<!-- AUTH PAGE -->
+<div id="authPage">
+  <div class="fl" style="text-align:center;z-index:1">
+    <div style="font-size:58px;margin-bottom:8px">&#127465;&#127466;</div>
+    <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:#e2e8f0">Deutsch<span style="color:#00e5c3">Coach</span></div>
+    <div style="font-size:11px;color:#7c6af7;font-weight:800;letter-spacing:3px;margin-top:3px">PRO &#8212; AI GERMAN TUTOR</div>
+    <div style="font-size:12px;color:#5a6478;margin-top:9px;line-height:1.8">Your progress is saved to your account.<br>Login anytime to continue learning.</div>
+  </div>
+  <div class="acard" style="z-index:1">
+    <div class="atabs">
+      <button id="tl" class="on" onclick="setAM('login')">&#128273; Login</button>
+      <button id="tr" onclick="setAM('reg')">&#10024; Register</button>
+    </div>
+    <div><div class="flb">EMAIL</div><input id="aEm" type="email" placeholder="you@email.com" class="inp"/></div>
+    <div><div class="flb">PASSWORD</div><input id="aPw" type="password" placeholder="Min 6 characters" class="inp" onkeydown="if(event.key==='Enter')doAuth()"/></div>
+    <div id="aErr" class="errBox"></div>
+    <button id="aBtn" class="btnG" onclick="doAuth()">&#128273; Login</button>
+    <div style="font-size:11px;color:#5a6478;text-align:center;line-height:1.8">&#128274; Saved per email on this device &bull; &#127897; Needs Chrome<br>&#129302; Needs free API key (tap &#9881;&#65039; after login)</div>
+  </div>
+</div>
+
+<!-- SETUP PAGE -->
+<div id="setupPage">
+  <div style="text-align:center;z-index:1">
+    <div style="font-size:46px;margin-bottom:6px">&#127465;&#127466;</div>
+    <div id="swelcome" style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:#e2e8f0"></div>
+    <div style="font-size:12px;color:#5a6478;margin-top:4px">Set up your learning profile</div>
+  </div>
+  <div id="step1" class="acard" style="z-index:1">
+    <div style="font-size:14px;font-weight:700;color:#e2e8f0">Select Your German Level</div>
+    <div id="lvgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <button id="s1btn" class="btnG" onclick="goStep2()" disabled style="opacity:.4">Continue &#8594;</button>
+  </div>
+  <div id="step2" class="acard" style="z-index:1;display:none">
+    <div style="font-size:14px;font-weight:700;color:#e2e8f0">Explanation Language</div>
+    <div id="lggrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <button id="s2btn" class="btnG" onclick="finishSetup()" disabled style="opacity:.4">&#128640; Start Learning</button>
+    <button onclick="step1()" style="font-size:12px;color:#5a6478;text-align:center;width:100%">&#8592; Back</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="wrap" style="display:none">
+  <div id="hdr">
+    <div style="display:flex;align-items:center;gap:9px">
+      <span style="font-size:21px">&#127465;&#127466;</span>
+      <div>
+        <div class="logo">Deutsch<em>Coach</em><sup>PRO</sup></div>
+        <div id="hsub" style="font-size:9px;color:#5a6478;margin-top:1px"></div>
+      </div>
+    </div>
+    <div id="hchips" style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"></div>
+  </div>
+
+  <div id="p0" class="page show"></div>
+  <div id="p1" class="page"></div>
+  <div id="p2" class="page"></div>
+  <div id="p3" class="page"></div>
+  <div id="p4" class="page"></div>
+  <div id="p5" class="page"></div>
+  <div id="p6" class="page"></div>
+
+  <nav id="nav">
+    <button class="on" id="nb0" onclick="go(0)"><span class="ni">&#127968;</span><span>Home</span><span class="ndot"></span></button>
+    <button id="nb1" onclick="go(1)"><span class="ni">&#128218;</span><span>Units</span><span class="ndot"></span></button>
+    <button id="nb2" onclick="go(2)"><span class="ni">&#127897;</span><span>Practice</span><span class="ndot"></span></button>
+    <button id="nb3" onclick="go(3)"><span class="ni">&#128172;</span><span>1v1</span><span class="ndot"></span></button>
+    <button id="nb4" onclick="go(4)"><span class="ni">&#128221;</span><span>Mock</span><span class="ndot"></span></button>
+    <button id="nb5" onclick="go(5)"><span class="ni">&#128247;</span><span>Book</span><span class="ndot"></span></button>
+    <button id="nb6" onclick="go(6)"><span class="ni">&#128202;</span><span>Progress</span><span class="ndot"></span></button>
+  </nav>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="setModal" class="modal">
+  <div class="mbox">
+    <div style="font-size:15px;font-weight:800;color:#e2e8f0">&#9881;&#65039; API Key Settings</div>
+    <div style="font-size:12px;color:#5a6478;line-height:1.8">Get your FREE key at:<br><span style="color:#00e5c3;font-weight:700">console.anthropic.com</span><br>Sign up &#8594; API Keys &#8594; Create Key (starts with sk-ant-...)</div>
+    <div><div class="flb">ANTHROPIC API KEY</div><input id="apiInp" type="password" placeholder="sk-ant-api03-..." class="inp"/></div>
+    <div id="apiOk" style="font-size:11px;color:#34d399;display:none">&#10003; Key saved successfully!</div>
+    <button class="btnG" onclick="saveKey()">&#128190; Save &amp; Close</button>
+    <button onclick="closeSet()" style="font-size:12px;color:#5a6478;text-align:center;width:100%">Cancel</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ═══ DATA ═══════════════════════════════════════════════════
+const SYL={
+  A1:{c:"#34d399",lb:"Beginner",units:[
+    {id:"A1U1",t:"Greetings & Introductions",ic:"&#128075;",tp:["Hallo/Guten Tag","Name & Herkunft","Zahlen 1-20","Alphabet"]},
+    {id:"A1U2",t:"Family & People",ic:"&#128106;",tp:["Familie","Berufe","sein/haben","Adjektive"]},
+    {id:"A1U3",t:"Food & Drinks",ic:"&#127869;",tp:["Essen & Trinken","Im Cafe","mogen/mochten","der/die/das"]},
+    {id:"A1U4",t:"Shopping & Colours",ic:"&#128717;",tp:["Farben","Kleidung","Im Geschaft","Preise"]},
+    {id:"A1U5",t:"Daily Routine",ic:"&#9200;",tp:["Uhrzeit","Wochentage","trennbare Verben","Verneinung"]},
+  ]},
+  A2:{c:"#60a5fa",lb:"Elementary",units:[
+    {id:"A2U1",t:"Travel & Transport",ic:"&#9992;",tp:["Bahnhof/Flughafen","Wegbeschreibung","Modalverben","Perfekt"]},
+    {id:"A2U2",t:"Health & Body",ic:"&#127973;",tp:["Korperteile","Beim Arzt","Schmerzen","Imperativ"]},
+    {id:"A2U3",t:"Home & Living",ic:"&#127968;",tp:["Wohnung","Mobel","Prapositionen","Dativ"]},
+    {id:"A2U4",t:"Hobbies & Free Time",ic:"&#9917;",tp:["Sport & Musik","Freizeitaktivitaten","Komparativ","weil/dass"]},
+    {id:"A2U5",t:"Work & School",ic:"&#128188;",tp:["Berufsalltag","E-Mails","Prateritum","Akkusativ"]},
+  ]},
+  B1:{c:"#fbbf24",lb:"Intermediate",units:[
+    {id:"B1U1",t:"Society & Environment",ic:"&#127757;",tp:["Umwelt & Klima","Meinungen","Konjunktionen","Passiv"]},
+    {id:"B1U2",t:"Media & Technology",ic:"&#128241;",tp:["Internet","Social Media","Relativsatze","Genitiv"]},
+    {id:"B1U3",t:"Culture & Traditions",ic:"&#127917;",tp:["Deutsche Feste","Brauche","Indirekte Rede","Konjunktiv I"]},
+    {id:"B1U4",t:"Career & Education",ic:"&#127891;",tp:["Bewerbung","Lebenslauf","Infinitiv mit zu","Konnektoren"]},
+    {id:"B1U5",t:"Travel & Experiences",ic:"&#128506;",tp:["Reisebeschreibungen","Beschwerden","Futur I","Temporalsatze"]},
+  ]},
+  B2:{c:"#f87171",lb:"Upper-Intermediate",units:[
+    {id:"B2U1",t:"Politics & Society",ic:"&#127963;",tp:["Politische Meinungen","Argumentation","Konjunktiv II","Modalpartikeln"]},
+    {id:"B2U2",t:"Science & Research",ic:"&#128300;",tp:["Wissenschaft","Fachsprache","Partizipien","Passivformen"]},
+    {id:"B2U3",t:"Philosophy & Ethics",ic:"&#129504;",tp:["Ethische Fragen","Abstrakte Themen","Konzessivsatze","Nominalisierung"]},
+    {id:"B2U4",t:"Economy & Business",ic:"&#128200;",tp:["Wirtschaft","Business Deutsch","Konditionalsatze","Redemittel"]},
+    {id:"B2U5",t:"Literature & Arts",ic:"&#127912;",tp:["Literatur","Kunstkritik","Komposita","Stilmittel"]},
+  ]},
+};
+const LANGS=["Hindi","English","Urdu","Turkish","Arabic","Spanish","French","Portuguese","Polish","Romanian"];
+const FBLANG={Hindi:"hi-IN",Arabic:"ar-SA",Turkish:"tr-TR",Spanish:"es-ES",French:"fr-FR",Portuguese:"pt-PT"};
+const ROLES=[
+  {id:"s1",ic:"&#128722;",t:"Im Supermarkt",s:"AI = shopkeeper",r:"friendly German supermarket cashier"},
+  {id:"s2",ic:"&#127973;",t:"Beim Arzt",s:"AI = doctor",r:"German doctor at a clinic"},
+  {id:"s3",ic:"&#9749;",t:"Im Cafe",s:"AI = barista",r:"friendly German cafe waiter"},
+  {id:"s4",ic:"&#128188;",t:"Job Interview",s:"AI = HR manager",r:"German HR manager"},
+  {id:"s5",ic:"&#127968;",t:"Im Hotel",s:"AI = receptionist",r:"German hotel receptionist"},
+  {id:"s6",ic:"&#128113;&#8205;&#129309;&#8205;&#128113;",t:"Mit Freunden",s:"Free chat",r:"friendly German-speaking friend"},
+];
+const FREE=[
+  {id:"f1",ic:"&#9917;",t:"Sport & Hobbies",q:"Was machst du gerne in deiner Freizeit?"},
+  {id:"f2",ic:"&#127757;",t:"Travel & Plans",q:"Wohin mochtest du reisen?"},
+  {id:"f3",ic:"&#127829;",t:"Food & Cooking",q:"Was ist dein Lieblingsessen?"},
+  {id:"f4",ic:"&#128250;",t:"Movies & Music",q:"Was schaust du gerne?"},
+  {id:"f5",ic:"&#128161;",t:"Dreams & Goals",q:"Was sind deine Zukunftsplane?"},
+  {id:"f6",ic:"&#9925;",t:"Weather & Seasons",q:"Welche Jahreszeit magst du am liebsten?"},
+];
+
+// ═══ STATE ══════════════════════════════════════════════════
+let CU=null,US=null,AK="";
+let spkg=false,lstng=false,SYN=window.speechSynthesis,REC=null;
+let pConv=[],pLesson=null,pPhase="idle",pAU=null;
+let cConv=[],cScen=null,cMode="pick";
+let mConv=[],mExam=null,mQ=0,mScores=[],mMode="pick";
+let bImg=null,bRes=null,bSelLv=null;
+let curTab=0,sLv=null,sLg=null;
+
+// ═══ DB ═════════════════════════════════════════════════════
+const DB={
+  k:(e,k)=>"dc_"+e+"_"+k,
+  g(e,k,d){try{const v=localStorage.getItem(this.k(e,k));return v?JSON.parse(v):d;}catch{return d;}},
+  s(e,k,v){try{localStorage.setItem(this.k(e,k),JSON.stringify(v));}catch{}},
+  users(){try{return JSON.parse(localStorage.getItem("dc_users")||"{}");}catch{return{};}},
+  setU(u){try{localStorage.setItem("dc_users",JSON.stringify(u));}catch{}},
+  hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return h.toString(36);}
+};
+
+// ═══ AI ═════════════════════════════════════════════════════
+async function AI(msgs,sys){
+  if(!AK)return{phase:"error",message:"No API key. Tap the settings &#9881;&#65039; button to add your free key from console.anthropic.com"};
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":AK,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,system:sys,messages:msgs})
+    });
+    const d=await r.json();
+    if(d.error)return{phase:"error",message:d.error.message};
+    const raw=(d.content||[]).map(b=>b.text||"").join("")||"{}";
+    try{return JSON.parse(raw.replace(/```json|```/g,"").trim());}
+    catch{return{phase:"error",message:"Could not parse AI response. Try again."};}
+  }catch(e){return{phase:"error",message:"Network error: "+e.message};}
+}
+async function AIimg(msgs,sys,b64,mime){
+  if(!AK)return{phase:"error",message:"No API key set."};
+  try{
+    const last=msgs[msgs.length-1];
+    const im={role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:last.content}]};
+    return AI([...msgs.slice(0,-1),im],sys);
+  }catch(e){return{phase:"error",message:e.message};}
+}
+
+// ═══ PROMPTS ════════════════════════════════════════════════
+const SP=l=>`You are DeutschCoach PRO — expert German tutor A1-B2. ALWAYS return valid JSON only, no markdown. Use "${l}" for all explanations. German stays German.
+lesson: {"phase":"lesson","german":"...","translation":"...","topic":"...","phonetic":"...","word_breakdown":[{"word":"...","phonetic":"...","meaning":"..."}],"grammar_note":"..."}
+pronunciation_feedback: {"phase":"pronunciation_feedback","target":"...","heard":"...","score":0-100,"isCorrect":true,"word_scores":[{"word":"...","status":"correct|close|wrong","tip":"..."}],"validate":"...","correction":"...","encourage":"...","ipa_tips":"...","grammar_note":"...","nextAction":"next|retry"}
+A1/A2: max 8 words, simple present. B1/B2: sub-clauses, passive. Sandwich method: Validate then Correct then Encourage.`;
+
+const SC=l=>`You are DeutschCoach PRO — German conversation partner. ALWAYS return valid JSON only. Use "${l}" for translations/notes.
+{"phase":"convo_reply","german":"...","translation":"...","grammar_highlight":"...","pronunciation_note":"...","follow_up_hint":"...","error_correction":"..."}
+Reply in German 1-3 sentences. Stay in character. Note errors in error_correction field but reply naturally first.`;
+
+const SM=l=>`You are DeutschCoach PRO — mock exam examiner. ALWAYS return valid JSON only. Use "${l}" for feedback.
+mock_question: {"phase":"mock_question","exam":"Goethe|TELC","task_type":"...","instruction":"...","german_stimulus":"...","time_seconds":60,"tips":"...","qNum":1,"total":5}
+mock_feedback: {"phase":"mock_feedback","heard":"...","overall":0-100,"fluency":0-100,"grammar":0-100,"vocabulary":0-100,"pronunciation":0-100,"content":0-100,"summary":"...","corrections":["..."],"strengths":["..."],"model_answer":"...","qNum":1,"total":5}`;
+
+const SPHOTO=l=>`You are DeutschCoach PRO. ALWAYS return valid JSON only. Use "${l}" for feedback.
+photo_analysis: {"phase":"photo_analysis","german_question":"...","german_question_translation":"...","student_written_answer":"...","written_score":0-100,"written_corrections":["..."],"written_explanation":"...","model_answer":"..."}
+spoken_check: {"phase":"spoken_check","student_spoke":"...","score":0-100,"corrections":["..."],"model_answer":"...","explanation":"..."}`;
+
+// ═══ HELPERS ════════════════════════════════════════════════
+const esc=s=>s?String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"):"";
+const chip=(t,c)=>`<span class="chip" style="background:${c}22;color:${c};border:1px solid ${c}44">${esc(t)}</span>`;
+const err=m=>`<div style="color:#f87171;font-size:12px;padding:8px 12px;background:rgba(248,113,113,.1);border-radius:10px">&#9888; ${m}</div>`;
+function ring(sc,col,sz){
+  sz=sz||48;const r=(sz/2)-4,ci=2*Math.PI*r,fi=(sc/100)*ci;
+  return`<svg width="${sz}" height="${sz}" style="flex-shrink:0" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#151828" stroke-width="3"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${fi} ${ci}" stroke-linecap="round" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="${sz/2}" y="${sz/2+4}" text-anchor="middle" fill="${col}" font-size="${sz>40?11:8}" font-weight="800" font-family="DM Sans,sans-serif">${sc}</text></svg>`;
+}
+function typing(){return`<div class="abub"><div class="av">&#127465;&#127466;</div><div class="typdots"><span class="tdot" style="animation-delay:0s"></span><span class="tdot" style="animation-delay:.2s"></span><span class="tdot" style="animation-delay:.4s"></span></div></div>`;}
+function getStats(){return DB.g(CU,"st",{speaking:0,listening:0,grammar:0,vocabulary:0,streak:0,score:0});}
+function getUP(){const d={};Object.values(SYL).forEach(lv=>lv.units.forEach(u=>{d[u.id]={done:false,score:0,att:0};}));return DB.g(CU,"up",d);}
+function bumpS(d){const s=getStats();s.speaking=Math.min(100,s.speaking+(d.sp||0));s.listening=Math.min(100,s.listening+(d.li||0));s.grammar=Math.min(100,s.grammar+(d.gr||0));s.vocabulary=Math.min(100,s.vocabulary+(d.vo||0));if(d.rs)s.streak=0;else s.streak+=(d.str||0);s.score+=(d.sc||0);DB.s(CU,"st",s);updChips();}
+function markU(uid,sc){const p=getUP();p[uid]={done:sc>=70,score:Math.max(p[uid]?.score||0,sc),att:(p[uid]?.att||0)+1};DB.s(CU,"up",p);}
+function scrollBot(el){if(el){const last=el.lastElementChild;if(last)last.scrollIntoView({behavior:"smooth",block:"end"});}}
+
+// ═══ VOICE ══════════════════════════════════════════════════
+function spk(text,lang,cb){
+  if(!text)return;
+  SYN.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang||"de-DE";u.rate=(!lang||lang==="de-DE")?0.82:0.92;u.pitch=1.05;
+  function sv(){const vs=SYN.getVoices(),c=(u.lang).split("-")[0];const v=vs.find(x=>x.lang.startsWith(c)&&x.localService)||vs.find(x=>x.lang.startsWith(c));if(v)u.voice=v;}
+  sv();if(!SYN.getVoices().length)window.speechSynthesis.onvoiceschanged=sv;
+  spkg=true;u.onend=()=>{spkg=false;if(cb)cb();};u.onerror=()=>{spkg=false;};SYN.speak(u);
+}
+function stopSpk(){SYN.cancel();spkg=false;}
+function lstn(lang,onR,onE){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Please open in Google Chrome for voice features.");return;}
+  REC=new SR();REC.lang=lang||"de-DE";REC.continuous=false;REC.interimResults=true;
+  REC.onstart=()=>{lstng=true;};
+  REC.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join("");onR(t,e.results[e.results.length-1].isFinal);};
+  REC.onend=()=>{lstng=false;if(onE)onE();};REC.onerror=()=>{lstng=false;};REC.start();
+}
+function stopLstn(){if(REC)REC.stop();lstng=false;}
+
+// ═══ AUTH ═══════════════════════════════════════════════════
+let authM="login";
+function setAM(m){authM=m;document.getElementById("tl").className=m==="login"?"on":"";document.getElementById("tr").className=m==="reg"?"on":"";document.getElementById("aBtn").innerHTML=m==="login"?"&#128273; Login":"&#128640; Create Account";}
+function showErr(msg){const e=document.getElementById("aErr");e.innerHTML=msg;e.style.display="block";}
+function doAuth(){
+  const em=document.getElementById("aEm").value.trim(),pw=document.getElementById("aPw").value;
+  document.getElementById("aErr").style.display="none";
+  if(!em.includes("@")){showErr("Please enter a valid email address.");return;}
+  if(pw.length<6){showErr("Password must be at least 6 characters.");return;}
+  const users=DB.users(),h=DB.hash(pw);
+  if(authM==="reg"){if(users[em]){showErr("Email already registered. Please login.");return;}users[em]=h;DB.setU(users);beginSession(em);}
+  else{if(!users[em]||users[em]!==h){showErr("Wrong email or password. Please try again.");return;}beginSession(em);}
+}
+function beginSession(em){
+  CU=em;localStorage.setItem("dc_sess",em);
+  AK=localStorage.getItem("dc_ak")||"";
+  const setup=DB.g(em,"setup",null);
+  document.getElementById("authPage").style.display="none";
+  if(!setup){showSetup();return;}
+  US=setup;launchApp();
+}
+function logout(){CU=null;US=null;localStorage.removeItem("dc_sess");location.reload();}
+
+// ═══ SETTINGS ═══════════════════════════════════════════════
+function openSet(){document.getElementById("apiInp").value=AK||"";document.getElementById("apiOk").style.display="none";document.getElementById("setModal").classList.add("show");}
+function closeSet(){document.getElementById("setModal").classList.remove("show");}
+function saveKey(){AK=document.getElementById("apiInp").value.trim();localStorage.setItem("dc_ak",AK);document.getElementById("apiOk").style.display="block";setTimeout(closeSet,900);}
+
+// ═══ SETUP ══════════════════════════════════════════════════
+function showSetup(){
+  const pg=document.getElementById("setupPage");pg.classList.add("show");
+  document.getElementById("swelcome").innerHTML="Welcome, <span style='color:#00e5c3'>"+esc(CU.split("@")[0])+"</span>";
+  const lg=document.getElementById("lvgrid");lg.innerHTML="";
+  Object.entries(SYL).forEach(([lv,d])=>{
+    const b=document.createElement("button");
+    b.id="lb"+lv;b.style.cssText="border:2px solid #1e2035;background:#151828;border-radius:14px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;transition:all .2s";
+    b.innerHTML=`<div style="font-family:'Playfair Display',serif;font-size:25px;font-weight:900;color:#5a6478">${lv}</div><div style="font-size:10px;color:#5a6478">${d.lb}</div>`;
+    b.onclick=()=>{
+      sLv=lv;
+      Object.keys(SYL).forEach(l=>{const btn=document.getElementById("lb"+l);const dd=SYL[l];
+        if(l===lv){btn.style.borderColor=dd.c;btn.style.background=dd.c+"18";btn.querySelector("div").style.color=dd.c;btn.querySelectorAll("div")[1].style.color=dd.c;}
+        else{btn.style.borderColor="#1e2035";btn.style.background="#151828";btn.querySelector("div").style.color="#5a6478";btn.querySelectorAll("div")[1].style.color="#5a6478";}
+      });
+      const btn=document.getElementById("s1btn");btn.disabled=false;btn.style.opacity="1";
+    };
+    lg.appendChild(b);
+  });
+  const llg=document.getElementById("lggrid");llg.innerHTML="";
+  LANGS.forEach(l=>{
+    const b=document.createElement("button");b.id="ll"+l;
+    b.style.cssText="border:1px solid #1e2035;background:#151828;border-radius:11px;padding:11px 8px;color:#5a6478;font-weight:700;font-size:13px;width:100%;transition:all .2s";
+    b.textContent=l;
+    b.onclick=()=>{sLg=l;LANGS.forEach(lang=>{const btn=document.getElementById("ll"+lang);if(lang===l){btn.style.borderColor="#00e5c3";btn.style.background="rgba(0,229,195,.13)";btn.style.color="#00e5c3";}else{btn.style.borderColor="#1e2035";btn.style.background="#151828";btn.style.color="#5a6478";}});const btn=document.getElementById("s2btn");btn.disabled=false;btn.style.opacity="1";};
+    llg.appendChild(b);
+  });
+}
+function step1(){document.getElementById("step2").style.display="none";document.getElementById("step1").style.display="flex";}
+function goStep2(){if(!sLv)return;document.getElementById("step1").style.display="none";document.getElementById("step2").style.display="flex";}
+function finishSetup(){if(!sLv||!sLg)return;US={level:sLv,language:sLg};DB.s(CU,"setup",US);document.getElementById("setupPage").classList.remove("show");launchApp();}
+
+// ═══ APP ════════════════════════════════════════════════════
+function launchApp(){
+  document.getElementById("wrap").style.display="flex";
+  document.getElementById("hsub").textContent=CU.split("@")[0]+" \u00b7 "+US.level;
+  updChips();go(0);
+}
+function updChips(){
+  const s=getStats(),lc=SYL[US.level].c;
+  let h=`<span class="chip" style="background:${lc}22;color:${lc};border:1px solid ${lc}44">${US.level}</span>`;
+  if(s.score>0)h+=`<span class="chip" style="background:rgba(251,191,36,.13);color:#fbbf24;border:1px solid rgba(251,191,36,.28)">&#11088;${s.score}</span>`;
+  if(s.streak>1)h+=`<span class="chip" style="background:rgba(251,146,60,.13);color:#fb923c;border:1px solid rgba(251,146,60,.28)">&#128293;${s.streak}</span>`;
+  h+=`<button onclick="openSet()" style="background:none;border:1px solid #1e2035;border-radius:8px;padding:3px 8px;color:#5a6478;font-size:14px" title="API Key Settings">&#9881;&#65039;</button>`;
+  h+=`<button onclick="logout()" style="background:none;border:1px solid #1e2035;border-radius:8px;padding:3px 8px;color:#5a6478;font-size:10px">Out</button>`;
+  document.getElementById("hchips").innerHTML=h;
+}
+function go(i){
+  for(let j=0;j<7;j++){document.getElementById("p"+j).classList.toggle("show",j===i);document.getElementById("nb"+j).classList.toggle("on",j===i);}
+  curTab=i;
+  [rHome,rUnits,rPractice,rConvo,rMock,rBook,rProgress][i]();
+}
+
+// ═══ HOME ═══════════════════════════════════════════════════
+function rHome(){
+  const s=getStats(),p=getUP(),lv=US.level,lc=SYL[lv].c;
+  const units=SYL[lv].units,done=units.filter(u=>p[u.id]?.done).length;
+  const mods=[["&#127897;","Practice","AI listens & scores",2,"#00e5c3"],["&#128172;","1v1 Speaking","Live AI convo",3,"#7c6af7"],["&#128221;","Mock Test","Goethe & TELC",4,"#fbbf24"],["&#128247;","Book Check","Photo grades",5,"#fb923c"],["&#128218;","Syllabus","All units",1,lc],["&#128202;","Progress","Your journey",6,"#34d399"]];
+  document.getElementById("p0").innerHTML=`
+  <div class="hcard" style="border:1px solid ${lc}33">
+    <div style="position:absolute;top:-40px;right:-40px;width:110px;height:110px;background:radial-gradient(${lc}1e,transparent);border-radius:50%"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div style="font-size:10px;color:#5a6478;margin-bottom:2px">CURRENT LEVEL</div><div style="font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:${lc};line-height:1">${lv}</div><div style="font-size:11px;color:#5a6478;margin-top:4px">${SYL[lv].lb} &bull; ${US.language}</div></div>
+      <div style="text-align:right"><div style="font-size:22px;font-weight:900;color:#fbbf24">&#11088; ${s.score}</div>${s.streak>0?`<div style="font-size:11px;color:#fb923c;margin-top:2px">&#128293; ${s.streak} streak</div>`:""}</div>
+    </div>
+    <div style="margin-top:13px"><div style="display:flex;justify-content:space-between;font-size:11px;color:#5a6478;margin-bottom:4px"><span>Unit Progress</span><span style="color:${lc}">${done}/${units.length} done</span></div><div class="bar"><div class="barf" style="width:${units.length?done/units.length*100:0}%;background:linear-gradient(90deg,${lc},${lc}88)"></div></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px">
+    ${[["&#128483;",s.speaking,"Speaking","#00e5c3"],["&#128066;",s.listening,"Listen","#7c6af7"],["&#128208;",s.grammar,"Grammar","#fbbf24"],["&#128218;",s.vocabulary,"Vocab","#34d399"]].map(([ic,v,lb,col])=>`<div style="background:#101326;border:1px solid ${col}1e;border-radius:13px;padding:9px 4px;text-align:center"><div style="font-size:16px">${ic}</div><div style="font-size:15px;font-weight:900;color:${col};margin-top:2px">${v}%</div><div style="font-size:8px;color:#5a6478;margin-top:1px">${lb}</div></div>`).join("")}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${mods.map(([ic,t,sub,tab,c])=>`<button onclick="go(${tab})" style="background:#101326;border:1px solid ${c}20;border-radius:16px;padding:13px 12px;text-align:left;display:flex;flex-direction:column;gap:5px;width:100%"><span style="font-size:24px">${ic}</span><div style="font-size:13px;font-weight:700;color:#e2e8f0">${t}</div><div style="font-size:11px;color:#5a6478">${sub}</div><div style="width:20px;height:3px;background:${c};border-radius:2px;margin-top:2px"></div></button>`).join("")}
+  </div>`;
+}
+
+// ═══ UNITS ══════════════════════════════════════════════════
+function rUnits(){
+  bSelLv=bSelLv||US.level;
+  const lv=SYL[bSelLv],p=getUP();
+  document.getElementById("p1").innerHTML=`
+  <div style="display:flex;gap:6px;margin-bottom:12px">${Object.keys(SYL).map(l=>`<button onclick="bSelLv='${l}';rUnits()" style="flex:1;padding:7px 4px;border-radius:11px;border:1px solid ${bSelLv===l?SYL[l].c:"#1e2035"};background:${bSelLv===l?SYL[l].c+"18":"#101326"};color:${bSelLv===l?SYL[l].c:"#5a6478"};font-weight:800;font-size:13px">${l}</button>`).join("")}</div>
+  ${lv.units.map((u,ui)=>{const pr=p[u.id]||{};const unlk=ui===0||(p[lv.units[ui-1]?.id]?.done);
+    return`<div class="ucard" style="border:1px solid ${unlk?lv.c+"44":"#1e2035"};opacity:${unlk?1:.55}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:21px">${u.ic}</span><div><div style="font-size:10px;color:${lv.c};font-weight:800">UNIT ${ui+1}</div><div style="font-size:13px;font-weight:700;color:#e2e8f0">${u.t}</div></div></div>
+        <div style="text-align:right">${pr.done?'<span style="font-size:16px">&#9989;</span>':""} ${pr.score>0?`<div style="font-size:10px;color:#fbbf24">Best ${pr.score}%</div>`:""}</div>
+      </div>
+      <div style="margin-bottom:10px">${u.tp.map(t=>`<span class="ttag">${t}</span>`).join("")}</div>
+      ${unlk?`<button onclick='startUnit(${JSON.stringify(u).replace(/'/g,"\\'")})'  style="width:100%;padding:9px;border-radius:10px;background:${lv.c}18;border:1px solid ${lv.c}44;color:${lv.c};font-weight:700;font-size:12px">${pr.done?"&#128256; Practice Again":"&#9654; Start Unit"}</button>`:`<div style="font-size:10px;color:#5a6478;text-align:center">&#128274; Complete previous unit first</div>`}
+    </div>`;
+  }).join("")}`;
+}
+function startUnit(u){pAU=u;go(2);}
+
+// ═══ PRACTICE ═══════════════════════════════════════════════
+function rPractice(){
+  pConv=[];pLesson=null;pPhase="idle";
+  document.getElementById("p2").innerHTML=`
+  ${pAU?`<div style="font-size:12px;color:#00e5c3;font-weight:700;margin-bottom:8px">${pAU.ic} ${pAU.t}</div>`:""}
+  <div id="pMsgs" class="msgs"></div>
+  <div id="pPanel" style="position:sticky;bottom:0;padding-top:8px;background:linear-gradient(to top,#060810 80%,transparent)"></div>`;
+  fetchLesson();
+}
+function addPMsg(role,data){
+  const w=document.getElementById("pMsgs");if(!w)return;
+  const d=document.createElement("div");
+  if(role==="user"){
+    d.className="ubub";
+    d.innerHTML=`<div class="b">${data.isVoice?'<div style="font-size:8px;opacity:.5;margin-bottom:2px">&#127897; voice</div>':""}<div>${esc(data.text)}</div></div>`;
+  } else if(data.phase==="error"){
+    d.innerHTML=err(data.message);
+  } else if(data.phase==="lesson"){
+    d.className="abub";
+    d.innerHTML=`<div class="av">&#127465;&#127466;</div><div class="amsg" style="flex:1">${chip(data.topic||"Practice","#00e5c3")}<div class="gtext">${esc(data.german)}</div><div style="font-size:13px;color:#5a6478;font-style:italic">${esc(data.translation)}</div>${data.phonetic?`<div style="font-size:11px;color:#00e5c3;font-family:monospace">/${esc(data.phonetic)}/</div>`:""}${data.grammar_note?`<div style="font-size:11px;color:#7c6af7">&#128208; ${esc(data.grammar_note)}</div>`:""}</div>`;
+  } else if(data.phase==="pronunciation_feedback"){
+    const sc=data.score||0,col=sc>=80?"#34d399":sc>=60?"#fbbf24":"#f87171";
+    d.className="fbcard";d.style.cssText=`background:#101326;border:1px solid ${col}44;`;
+    const ws=(data.word_scores||[]).map(w=>{const c=w.status==="correct"?"#34d399":w.status==="close"?"#fbbf24":"#f87171";return`<span class="wchip" style="background:${c}22;color:${c}" title="${esc(w.tip||"")}">${esc(w.word)} ${w.status==="correct"?"&#10003;":w.status==="close"?"~":"&#10007;"}</span>`;}).join("");
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:10px">${ring(sc,col,44)}<div><div style="font-weight:700;font-size:13px;color:${col}">${sc>=80?"Ausgezeichnet! &#127881;":sc>=60?"Gut gemacht! &#128077;":"Weiter ueben! &#128170;"}</div><div style="font-size:10px;color:#5a6478">Pronunciation Score</div></div></div>
+    ${ws?`<div>${ws}</div>`:""}
+    <div style="font-size:12px;color:#34d399">&#128077; ${esc(data.validate||"")}</div>
+    ${data.correction?`<div style="font-size:12px;color:#fbbf24;background:rgba(251,191,36,.1);padding:6px 9px;border-radius:8px">&#9999; ${esc(data.correction)}</div>`:""}
+    ${data.ipa_tips?`<div style="font-size:10px;color:#00e5c3;font-family:monospace">&#127897; ${esc(data.ipa_tips)}</div>`:""}
+    ${data.grammar_note?`<div style="font-size:10px;color:#7c6af7">&#128208; ${esc(data.grammar_note)}</div>`:""}
+    <div style="font-size:12px;color:#34d399">&#128170; ${esc(data.encourage||"")}</div>`;
+  }
+  w.appendChild(d);scrollBot(w);
+}
+function updPPanel(){
+  const pp=document.getElementById("pPanel");if(!pp)return;
+  if(!pLesson||pPhase==="loading"){pp.innerHTML=typing();return;}
+  const sp=spkg,ls=lstng;
+  let stTxt="Mic starts after AI &bull; tap &#128266; to repeat",stCls="";
+  if(sp){stTxt="&#128266; AI Speaking &mdash; listen carefully&hellip;";stCls="sp";}
+  else if(ls){stTxt="&#128308; Listening&hellip; speak now";stCls="li";}
+  pp.innerHTML=`
+  <div class="lpanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      ${chip(pLesson.topic||"","#00e5c3")}
+      <div style="display:flex;gap:6px">
+        <button onclick="pRepeat()" style="padding:4px 10px;border-radius:9px;border:1px solid rgba(0,229,195,.38);background:rgba(0,229,195,.13);color:#00e5c3;font-size:11px;font-weight:700">${sp?"&#9209;":"&#128266;"}</button>
+        <button onclick="tBD()" style="padding:4px 10px;border-radius:9px;border:1px solid rgba(124,106,247,.38);background:rgba(124,106,247,.13);color:#7c6af7;font-size:11px;font-weight:700">&#128218;</button>
+        <button onclick="fetchLesson()" style="padding:4px 10px;border-radius:9px;border:1px solid rgba(90,100,120,.38);background:rgba(90,100,120,.13);color:#5a6478;font-size:11px;font-weight:700">&#9197;</button>
+      </div>
+    </div>
+    <div class="gtext">${esc(pLesson.german)}</div>
+    <div style="font-size:13px;color:#5a6478;font-style:italic;margin-bottom:3px">${esc(pLesson.translation)}</div>
+    ${pLesson.phonetic?`<div style="font-size:11px;color:#00e5c3;font-family:monospace">/${esc(pLesson.phonetic)}/</div>`:""}
+    <div id="bdSec" style="display:none;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid #1e2035">
+      ${(pLesson.word_breakdown||[]).map(w=>`<div style="background:#0a0c1a;border:1px solid #1e2035;border-radius:9px;padding:4px 8px;text-align:center"><div style="font-size:12px;font-weight:700;color:#e2e8f0">${esc(w.word)}</div><div style="font-size:9px;color:#00e5c3;font-family:monospace">${esc(w.phonetic||"")}</div><div style="font-size:9px;color:#5a6478">${esc(w.meaning||"")}</div></div>`).join("")}
+    </div>
+  </div>
+  <div class="sbar ${stCls}">${stTxt}</div>
+  ${!ls&&!sp&&pPhase==="speak"?`<button onclick="pListen()" style="padding:12px;border-radius:12px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.38);color:#f87171;font-weight:700;font-size:14px;width:100%;margin-bottom:4px">&#127897; Tap to Speak German</button>`:""}`;
+}
+function tBD(){const s=document.getElementById("bdSec");if(s)s.style.display=s.style.display==="none"?"flex":"none";}
+function pRepeat(){if(pLesson)spk(pLesson.german,"de-DE",()=>setTimeout(pListen,700));}
+async function fetchLesson(){
+  pPhase="loading";updPPanel();
+  const ctx=pAU?`Unit: "${pAU.t}". Topics: ${pAU.tp.join(", ")}.`:`Level: ${US.level}.`;
+  const m={role:"user",content:`Generate a lesson. ${ctx} Level: ${US.level}. Return lesson JSON.`};
+  pConv=[...pConv,m];
+  const res=await AI(pConv,SP(US.language));
+  pConv=[...pConv,{role:"assistant",content:JSON.stringify(res)}];
+  if(res.phase==="lesson"){pLesson=res;pPhase="speak";addPMsg("ai",res);updPPanel();setTimeout(()=>spk(res.german,"de-DE",()=>setTimeout(pListen,700)),400);}
+  else{addPMsg("ai",res);pPhase="speak";updPPanel();}
+}
+function pListen(){
+  if(spkg||lstng)return;let fin="";updPPanel();
+  lstn("de-DE",(t,isFinal)=>{fin=isFinal?t:fin;const sb=document.querySelector("#pPanel .sbar");if(sb){sb.className="sbar li";sb.textContent='Listening: "'+t+'"';}},
+  async()=>{
+    const heard=fin;if(!heard||!heard.trim()){updPPanel();return;}
+    addPMsg("user",{text:heard,isVoice:true});pPhase="feedback";updPPanel();
+    const m={role:"user",content:`Target: "${pLesson.german}". Student said: "${heard}". Level: ${US.level}. Return pronunciation_feedback JSON.`};
+    pConv=[...pConv,m];const res=await AI(pConv,SP(US.language));pConv=[...pConv,{role:"assistant",content:JSON.stringify(res)}];
+    if(res.phase==="pronunciation_feedback"){
+      addPMsg("ai",res);const sc=res.score||0;
+      bumpS({sp:sc>80?4:2,li:2,gr:sc>85?3:1,vo:2,sc:Math.round(sc/10),str:sc>=70?1:0,rs:sc<70});
+      if(pAU)markU(pAU.id,sc);
+      const fl=FBLANG[US.language]||"en-US";
+      spk(`${res.validate||""}. ${res.correction||""}. ${res.encourage||""}`,fl,()=>{
+        if(res.nextAction==="next")fetchLesson();
+        else{pPhase="speak";setTimeout(()=>spk(pLesson.german,"de-DE",()=>setTimeout(pListen,700)),600);}
+      });
+    }else{addPMsg("ai",res);pPhase="speak";}
+    updPPanel();
+  });
+}
+
+// ═══ 1v1 CONVO ══════════════════════════════════════════════
+function rConvo(){if(cMode==="pick")rCPick();else rCActive();}
+function rCPick(){
+  document.getElementById("p3").innerHTML=`
+  <div style="font-size:12px;color:#5a6478;line-height:1.7;margin-bottom:13px">AI speaks native German, you reply. Continuous real conversation!</div>
+  <div style="font-size:11px;font-weight:800;color:#5a6478;letter-spacing:1px;margin-bottom:8px">&#127921; ROLE-PLAY SCENARIOS</div>
+  <div class="sgrid">${ROLES.map(sc=>`<button class="sbtn" onclick="startC('role','${sc.id}')" style="border:1px solid rgba(124,106,247,.22)"><span style="font-size:22px">${sc.ic}</span><div style="font-size:12px;font-weight:700;color:#e2e8f0">${sc.t}</div><div style="font-size:10px;color:#5a6478">${sc.s}</div></button>`).join("")}</div>
+  <div style="font-size:11px;font-weight:800;color:#5a6478;letter-spacing:1px;margin-bottom:8px">&#128172; FREE CONVERSATION</div>
+  <div class="sgrid">${FREE.map(t=>`<button class="sbtn" onclick="startC('free','${t.id}')" style="border:1px solid rgba(0,229,195,.18)"><span style="font-size:22px">${t.ic}</span><div style="font-size:12px;font-weight:700;color:#e2e8f0">${t.t}</div><div style="font-size:10px;color:#5a6478;font-style:italic">"${esc(t.q)}"</div></button>`).join("")}</div>`;
+}
+async function startC(type,id){
+  const sc=type==="role"?ROLES.find(r=>r.id===id):FREE.find(r=>r.id===id);
+  cScen={...sc,type};cMode="active";cConv=[];rCActive();
+  const prompt=type==="role"?`Start ${sc.t} scenario. You are a ${sc.r}. Level ${US.level}. Open with a natural German greeting. Return convo_reply JSON.`:`Start free conversation about "${sc.t}". Level ${US.level}. Open in German: "${sc.q}". Return convo_reply JSON.`;
+  cConv=[{role:"user",content:prompt}];
+  const cm=document.getElementById("cMsgs");if(cm){const td=document.createElement("div");td.id="cTyp";td.innerHTML=typing();cm.appendChild(td);}
+  const res=await AI(cConv,SC(US.language));
+  cConv=[...cConv,{role:"assistant",content:JSON.stringify(res)}];
+  const t=document.getElementById("cTyp");if(t)t.remove();
+  if(res.phase==="convo_reply"){addCMsg("ai",res);spk(res.german,"de-DE",()=>setTimeout(cListen,700));}
+  else addCMsg("ai",res);
+}
+function rCActive(){
+  document.getElementById("p3").innerHTML=`
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div style="font-size:12px;font-weight:700;color:#7c6af7">${cScen?cScen.ic+" "+cScen.t:""}</div>
+    <button onclick="cMode='pick';cConv=[];stopSpk();rConvo()" style="font-size:10px;color:#5a6478;background:#151828;border:none;border-radius:8px;padding:4px 10px">&#8592; Back</button>
+  </div>
+  <div id="cMsgs" class="msgs"></div>
+  <div id="cBar" style="position:sticky;bottom:0;background:#101326;border:1px solid #1e2035;border-radius:13px;padding:11px 14px;margin-top:8px">
+    <div id="cTr" style="font-size:11px;color:#00e5c3;margin-bottom:5px;display:none"></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button id="cMic" class="micbtn" onpointerdown="cListen()" onpointerup="stopLstn()">&#127897;</button>
+      <div id="cSt" style="flex:1;font-size:12px;color:#5a6478">Hold mic &bull; AI auto-replies</div>
+    </div>
+  </div>`;
+}
+function addCMsg(role,data){
+  const w=document.getElementById("cMsgs");if(!w)return;
+  const d=document.createElement("div");
+  if(role==="user"){d.className="ubub";d.innerHTML=`<div class="b">${data.isVoice?'<div style="font-size:8px;opacity:.5;margin-bottom:2px">&#127897;</div>':""}<div>${esc(data.text)}</div></div>`;}
+  else if(data.phase==="convo_reply"){
+    d.className="abub";
+    d.innerHTML=`<div class="av">&#127465;&#127466;</div><div class="amsg"><div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#e2e8f0">${esc(data.german)}</div><div style="font-size:11px;color:#5a6478;font-style:italic">${esc(data.translation)}</div>${data.grammar_highlight?`<div style="font-size:10px;color:#7c6af7">&#128208; ${esc(data.grammar_highlight)}</div>`:""}${data.error_correction?`<div style="font-size:10px;color:#fbbf24;background:rgba(251,191,36,.08);padding:4px 8px;border-radius:7px">&#9999; ${esc(data.error_correction)}</div>`:""}${data.follow_up_hint?`<div style="font-size:10px;color:#5a6478;border-top:1px solid #1e2035;padding-top:4px;margin-top:2px">&#128172; ${esc(data.follow_up_hint)}</div>`:""}<button onclick="spk('${esc(data.german).replace(/'/g,"\\'")}','de-DE')" style="align-self:flex-start;padding:3px 9px;border-radius:8px;border:1px solid rgba(0,229,195,.28);background:rgba(0,229,195,.1);color:#00e5c3;font-size:10px;font-weight:700;margin-top:3px">&#128266; Repeat</button></div>`;
+  }else{d.innerHTML=err(data.message||"Error");}
+  w.appendChild(d);scrollBot(w);updCBar();
+}
+function updCBar(){
+  const mb=document.getElementById("cMic"),cs=document.getElementById("cSt");if(!mb||!cs)return;
+  if(spkg){mb.className="micbtn";cs.textContent="AI Speaking\u2026";cs.style.color="#00e5c3";}
+  else if(lstng){mb.className="micbtn li";cs.textContent="Speak German!";cs.style.color="#f87171";}
+  else{mb.className="micbtn";cs.textContent="Hold mic \u2022 AI auto-replies";cs.style.color="#5a6478";}
+}
+function cListen(){
+  if(spkg||lstng)return;let fin="";updCBar();
+  lstn("de-DE",(t,isFinal)=>{fin=isFinal?t:fin;const tr=document.getElementById("cTr");if(tr){tr.style.display="block";tr.textContent='\u{1F3A4} "'+t+'"';}updCBar();},
+  async()=>{
+    const heard=fin;const tr=document.getElementById("cTr");if(tr)tr.style.display="none";
+    if(!heard||!heard.trim()){updCBar();return;}
+    addCMsg("user",{text:heard,isVoice:true});
+    const cm=document.getElementById("cMsgs");if(cm){const td=document.createElement("div");td.id="cTyp2";td.innerHTML=typing();cm.appendChild(td);scrollBot(cm);}
+    const m={role:"user",content:`Student said: "${heard}". Continue naturally. Return convo_reply JSON.`};
+    cConv=[...cConv,m];const res=await AI(cConv,SC(US.language));cConv=[...cConv,{role:"assistant",content:JSON.stringify(res)}];
+    const t2=document.getElementById("cTyp2");if(t2)t2.remove();
+    if(res.phase==="convo_reply"){addCMsg("ai",res);bumpS({sp:2,li:2,sc:5});spk(res.german,"de-DE",()=>setTimeout(cListen,700));}
+    else addCMsg("ai",res);
+  });
+}
+
+// ═══ MOCK TEST ══════════════════════════════════════════════
+function rMock(){if(mMode==="pick")rMPick();else if(mMode==="test")rMTest();else rMResult();}
+function rMPick(){
+  document.getElementById("p4").innerHTML=`
+  <div style="font-size:12px;color:#5a6478;line-height:1.7;margin-bottom:13px">Simulate real German exams. AI reads prompts, you speak, AI grades everything.</div>
+  ${[{n:"Goethe",c:"#00e5c3",ic:"&#127963;",d:"Goethe-Institut format &mdash; picture, opinion, dialogue"},{n:"TELC",c:"#fbbf24",ic:"&#128221;",d:"TELC Deutsch &mdash; role play, discussion, presentation"}].map(e=>`
+  <button onclick="startMock('${e.n}')" style="background:#101326;border:2px solid ${e.c}44;border-radius:18px;padding:17px;width:100%;text-align:left;margin-bottom:12px">
+    <div style="font-size:22px;margin-bottom:5px">${e.ic}</div>
+    <div style="font-size:15px;font-weight:800;color:${e.c}">${e.n} Mock Test</div>
+    <div style="font-size:12px;color:#5a6478;margin-top:3px;line-height:1.6">${e.d}</div>
+    <div style="font-size:11px;color:#5a6478;margin-top:4px">Level ${US.level} &bull; 5 tasks &bull; Full grading</div>
+  </button>`).join("")}`;
+}
+async function startMock(ex){mExam=ex;mMode="test";mConv=[];mQ=1;mScores=[];rMTest();const m={role:"user",content:`Start ${ex} mock test. Level ${US.level}. Q1/5. Return mock_question JSON.`};mConv=[m];const mt=document.getElementById("mMsgs");if(mt){const td=document.createElement("div");td.id="mTyp";td.innerHTML=typing();mt.appendChild(td);}const res=await AI(mConv,SM(US.language));mConv=[...mConv,{role:"assistant",content:JSON.stringify(res)}];const t=document.getElementById("mTyp");if(t)t.remove();addMMsg("ai",res);if(res.german_stimulus)spk(res.german_stimulus,"de-DE");}
+function rMTest(){
+  document.getElementById("p4").innerHTML=`
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">${chip(mExam||"","#00e5c3")}<div style="flex:1;height:5px;background:#151828;border-radius:3px"><div id="mBar" style="width:${mQ/5*100}%;height:100%;background:#00e5c3;border-radius:3px;transition:width .5s"></div></div><span id="mQN" style="font-size:11px;color:#5a6478">Q${mQ}/5</span></div>
+  <div id="mMsgs" class="msgs"></div>
+  <div id="mTr" style="font-size:11px;color:#00e5c3;background:rgba(0,229,195,.08);border-radius:9px;padding:5px 11px;display:none;margin-bottom:8px"></div>
+  <div style="position:sticky;bottom:0"><button id="mMicBtn" onpointerdown="mockAns()" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,229,195,.13);border:1px solid rgba(0,229,195,.38);color:#00e5c3;font-weight:700;font-size:14px">&#127897; Hold to Answer</button></div>`;
+}
+function addMMsg(role,data){
+  const w=document.getElementById("mMsgs");if(!w)return;
+  const d=document.createElement("div");
+  if(role==="user"){d.className="ubub";d.innerHTML=`<div class="b"><div style="font-size:8px;opacity:.5;margin-bottom:2px">&#127897;</div><div>${esc(data.text)}</div></div>`;}
+  else if(data.phase==="mock_question"){
+    d.innerHTML=`<div style="background:#101326;border:1px solid rgba(0,229,195,.38);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:7px"><div style="display:flex;gap:5px;flex-wrap:wrap">${chip(data.exam,"#00e5c3")} ${chip(data.task_type,"#7c6af7")} ${chip("Q"+data.qNum+"/"+data.total,"#5a6478")}</div><div style="font-size:13px;color:#e2e8f0;line-height:1.6">${esc(data.instruction)}</div>${data.german_stimulus?`<div style="background:#0a0c1a;border-left:3px solid #00e5c3;border-radius:9px;padding:9px 12px"><div style="font-family:'Playfair Display',serif;font-size:14px;color:#e2e8f0">${esc(data.german_stimulus)}</div><button onclick="spk('${esc(data.german_stimulus).replace(/'/g,"\\'")}','de-DE')" style="margin-top:5px;padding:3px 9px;border-radius:8px;border:1px solid rgba(0,229,195,.28);background:rgba(0,229,195,.1);color:#00e5c3;font-size:10px;font-weight:700">&#128266; Hear</button></div>`:""}<div style="font-size:10px;color:#5a6478">&#9201; ${data.time_seconds}s &bull; &#128161; ${esc(data.tips||"")}</div></div>`;
+  }else if(data.phase==="mock_feedback"){
+    const bars=[["Fluency",data.fluency,"#00e5c3"],["Grammar",data.grammar,"#7c6af7"],["Vocab",data.vocabulary,"#fbbf24"],["Pronunciation",data.pronunciation,"#34d399"],["Content",data.content,"#fb923c"]];
+    d.innerHTML=`<div style="background:#101326;border:1px solid #1e2035;border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:7px"><div style="display:flex;align-items:center;gap:9px">${ring(data.overall,data.overall>=70?"#34d399":"#f87171",44)}<div style="font-weight:700;font-size:13px;color:#e2e8f0">Q${data.qNum} Feedback</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${bars.map(([l,v,c])=>`<div><div style="display:flex;justify-content:space-between;font-size:10px;color:#5a6478;margin-bottom:2px"><span>${l}</span><span style="color:${c}">${v||0}%</span></div><div class="bar" style="height:4px"><div class="barf" style="width:${v||0}%;background:${c}"></div></div></div>`).join("")}</div><div style="font-size:12px;color:#e2e8f0;line-height:1.6">${esc(data.summary||"")}</div>${data.model_answer?`<div style="font-size:11px;color:#34d399;background:rgba(52,211,153,.1);padding:6px 9px;border-radius:8px">&#10003; ${esc(data.model_answer)}</div>`:""}${(data.corrections||[]).map(c=>`<div style="font-size:11px;color:#fbbf24">&#9999; ${esc(c)}</div>`).join("")}</div>`;
+  }else{d.innerHTML=err(data.message||"");}
+  w.appendChild(d);scrollBot(w);
+}
+function mockAns(){
+  if(lstng||spkg)return;
+  const btn=document.getElementById("mMicBtn");if(btn){btn.style.background="rgba(248,113,113,.13)";btn.style.borderColor="rgba(248,113,113,.5)";btn.style.color="#f87171";btn.innerHTML="&#128308; Recording&hellip; release when done";}
+  let fin="";
+  lstn("de-DE",(t,isFinal)=>{fin=isFinal?t:fin;const tr=document.getElementById("mTr");if(tr){tr.style.display="block";tr.textContent='\u{1F3A4} "'+t+'"';}},
+  async()=>{
+    const heard=fin;const tr=document.getElementById("mTr");if(tr)tr.style.display="none";
+    if(btn){btn.style.background="rgba(0,229,195,.13)";btn.style.borderColor="rgba(0,229,195,.38)";btn.style.color="#00e5c3";btn.innerHTML="&#127897; Hold to Answer";}
+    if(!heard||!heard.trim())return;
+    addMMsg("user",{text:heard,isVoice:true});
+    const mt=document.getElementById("mMsgs");if(mt){const td=document.createElement("div");td.id="mTyp2";td.innerHTML=typing();mt.appendChild(td);scrollBot(mt);}
+    const m={role:"user",content:`Q${mQ}/5. Student: "${heard}". Return mock_feedback JSON.`};
+    mConv=[...mConv,m];const res=await AI(mConv,SM(US.language));mConv=[...mConv,{role:"assistant",content:JSON.stringify(res)}];
+    const t2=document.getElementById("mTyp2");if(t2)t2.remove();addMMsg("ai",res);
+    if(res.overall!=null){mScores.push(res.overall);bumpS({sp:3,sc:Math.round(res.overall/5)});}
+    if(mQ<5){
+      mQ++;const bar=document.getElementById("mBar");if(bar)bar.style.width=(mQ/5*100)+"%";const qn=document.getElementById("mQN");if(qn)qn.textContent="Q"+mQ+"/5";
+      const mt2=document.getElementById("mMsgs");if(mt2){const td=document.createElement("div");td.id="mTyp3";td.innerHTML=typing();mt2.appendChild(td);scrollBot(mt2);}
+      const nm={role:"user",content:`Continue. Q${mQ}/5. Return mock_question JSON.`};mConv=[...mConv,nm];
+      const nr=await AI(mConv,SM(US.language));mConv=[...mConv,{role:"assistant",content:JSON.stringify(nr)}];
+      const t3=document.getElementById("mTyp3");if(t3)t3.remove();addMMsg("ai",nr);if(nr.german_stimulus)spk(nr.german_stimulus,"de-DE");
+    }else{mMode="result";setTimeout(rMResult,1500);}
+  });
+}
+function rMResult(){
+  const avg=mScores.length?Math.round(mScores.reduce((a,b)=>a+b,0)/mScores.length):0;
+  document.getElementById("p4").innerHTML=`
+  <div class="card" style="text-align:center;margin-bottom:13px">
+    <div style="font-size:46px;margin-bottom:6px">${avg>=80?"&#127942;":avg>=60?"&#129350;":"&#128200;"}</div>
+    <div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:${avg>=80?"#34d399":avg>=60?"#fbbf24":"#f87171"}">${avg}%</div>
+    <div style="font-size:13px;color:#5a6478;margin-top:3px">${mExam} Final Score</div>
+    <div style="display:flex;justify-content:space-around;margin-top:13px">${mScores.map((sc,i)=>`<div style="text-align:center">${ring(sc,sc>=70?"#34d399":"#f87171",36)}<div style="font-size:9px;color:#5a6478;margin-top:2px">Q${i+1}</div></div>`).join("")}</div>
+  </div>
+  <button onclick="mMode='pick';rMock()" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,229,195,.13);border:1px solid rgba(0,229,195,.38);color:#00e5c3;font-weight:700;font-size:14px">Try Another Test</button>`;
+}
+
+// ═══ BOOK CHECK ══════════════════════════════════════════════
+function rBook(){
+  bImg=null;bRes=null;
+  document.getElementById("p5").innerHTML=`
+  <div style="font-size:12px;color:#5a6478;line-height:1.8;margin-bottom:12px">&#128247; Photo your textbook.<br>&#9312; AI grades written &#9313; Reads question aloud &#9314; Grades your spoken reply</div>
+  <label class="phlabel" id="pLbl"><div id="pPH"><div style="font-size:38px;margin-bottom:6px">&#128247;</div><div style="font-size:13px;color:#5a6478">Tap to upload or take photo</div></div><input type="file" accept="image/*" capture="environment" onchange="onBPhoto(event)" style="display:none"/></label>
+  <div id="bABtn" style="display:none"><button onclick="analyzeB()" style="width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,rgba(0,229,195,.18),rgba(124,106,247,.12));border:1px solid rgba(0,229,195,.38);color:#00e5c3;font-weight:700;font-size:14px">&#128269; Analyse Exercise</button></div>
+  <div id="bRes" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>`;
+}
+function onBPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{bImg={b64:ev.target.result.split(",")[1],type:f.type};const ph=document.getElementById("pPH");if(ph){const img=document.createElement("img");img.src=ev.target.result;ph.innerHTML="";ph.appendChild(img);}document.getElementById("bABtn").style.display="block";};r.readAsDataURL(f);
+}
+async function analyzeB(){
+  document.getElementById("bABtn").style.display="none";const rd=document.getElementById("bRes");rd.innerHTML=typing();
+  const m=[{role:"user",content:`Analyze this German textbook exercise. Level: ${US.level}. Language: ${US.language}. Return photo_analysis JSON.`}];
+  const res=await AIimg(m,SPHOTO(US.language),bImg.b64,bImg.type);bRes=res;rd.innerHTML="";
+  if(res.phase==="error"){rd.innerHTML=err(res.message);return;}
+  if(res.german_question){
+    const qd=document.createElement("div");qd.className="card";
+    qd.innerHTML=`<div class="flb">DETECTED QUESTION</div><div style="font-family:'Playfair Display',serif;font-size:15px;color:#e2e8f0;margin-bottom:3px">${esc(res.german_question)}</div><div style="font-size:11px;color:#5a6478;font-style:italic;margin-bottom:8px">${esc(res.german_question_translation||"")}</div><button onclick="spk('${esc(res.german_question).replace(/'/g,"\\'")}','de-DE')" style="padding:4px 10px;border-radius:9px;border:1px solid rgba(0,229,195,.38);background:rgba(0,229,195,.13);color:#00e5c3;font-size:11px;font-weight:700">&#128266; Hear It</button>`;
+    rd.appendChild(qd);spk(res.german_question,"de-DE");
+  }
+  if(res.written_score!=null){
+    const wd=document.createElement("div");wd.className="card";
+    wd.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${ring(res.written_score,res.written_score>=70?"#34d399":"#f87171",42)}<div style="font-weight:700;font-size:13px;color:${res.written_score>=70?"#34d399":"#f87171"}">Written: ${res.written_score}%</div></div>${(res.written_corrections||[]).map(c=>`<div style="font-size:12px;color:#fbbf24;background:rgba(251,191,36,.1);padding:5px 9px;border-radius:8px;margin-bottom:4px">&#9999; ${esc(c)}</div>`).join("")}${res.model_answer?`<div style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.22);border-radius:9px;padding:8px 10px"><div style="font-size:9px;color:#34d399;font-weight:700;margin-bottom:2px">MODEL ANSWER</div><div style="font-size:13px;color:#e2e8f0">${esc(res.model_answer)}</div></div>`:""}`;
+    rd.appendChild(wd);
+  }
+  if(res.german_question){
+    const sd=document.createElement("div");sd.className="card";
+    sd.innerHTML=`<div style="font-size:12px;font-weight:700;color:#7c6af7;margin-bottom:8px">&#127897; Speak Your Answer</div><div id="bSTr" style="font-size:11px;color:#00e5c3;margin-bottom:6px;display:none"></div><button id="bMBtn" onpointerdown="bSpeak()" style="width:100%;padding:11px;border-radius:11px;background:rgba(124,106,247,.13);border:1px solid rgba(124,106,247,.38);color:#7c6af7;font-weight:700">&#127897; Hold to Speak Answer</button><div id="bSRes" style="margin-top:10px"></div>`;
+    rd.appendChild(sd);
+  }
+  const rb=document.createElement("button");rb.textContent="Try Another Exercise";rb.style.cssText="width:100%;padding:10px;border-radius:10px;background:#151828;border:none;color:#5a6478;font-size:12px;margin-top:4px";rb.onclick=rBook;rd.appendChild(rb);
+}
+function bSpeak(){
+  if(lstng||spkg)return;
+  const btn=document.getElementById("bMBtn");if(btn){btn.style.background="rgba(248,113,113,.13)";btn.style.borderColor="rgba(248,113,113,.4)";btn.style.color="#f87171";btn.innerHTML="&#128308; Recording&hellip;";}
+  let fin="";
+  lstn("de-DE",(t,isFinal)=>{fin=isFinal?t:fin;const tr=document.getElementById("bSTr");if(tr){tr.style.display="block";tr.textContent='"'+t+'"';}},
+  async()=>{
+    const heard=fin;if(btn){btn.style.background="rgba(124,106,247,.13)";btn.style.borderColor="rgba(124,106,247,.38)";btn.style.color="#7c6af7";btn.innerHTML="&#127897; Hold to Speak Answer";}
+    if(!heard||!heard.trim())return;
+    const rd2=document.getElementById("bSRes");if(rd2)rd2.innerHTML=typing();
+    const m=[{role:"user",content:`Question: "${bRes.german_question}". Student: "${heard}". Level: ${US.level}. Return spoken_check JSON.`}];
+    const res=await AI(m,SPHOTO(US.language));
+    if(rd2){if(res.phase==="spoken_check"){rd2.innerHTML=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${ring(res.score,res.score>=70?"#34d399":"#f87171",38)}<div style="font-weight:700;color:${res.score>=70?"#34d399":"#f87171"}">Spoken: ${res.score}%</div></div>${(res.corrections||[]).map(c=>`<div style="font-size:11px;color:#fbbf24">&#9999; ${esc(c)}</div>`).join("")}${res.model_answer?`<div style="font-size:11px;color:#34d399">&#10003; ${esc(res.model_answer)}</div>`:""}`;}else rd2.innerHTML=err(res.message||"");}
+  });
+}
+
+// ═══ PROGRESS ════════════════════════════════════════════════
+function rProgress(){
+  const s=getStats(),p=getUP(),lv=US.level,lc=SYL[lv].c;
+  const units=SYL[lv].units,done=units.filter(u=>p[u.id]?.done).length;
+  const lvG={A1:100,A2:200,B1:400,B2:700}[lv]||100,pct=Math.min(100,Math.round(s.score/lvG*100));
+  document.getElementById("p6").innerHTML=`
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div style="font-size:10px;color:#5a6478;font-weight:700">YOUR LEVEL</div><div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:${lc}">${lv}</div><div style="font-size:11px;color:#5a6478">${SYL[lv].lb}</div></div>${ring(pct,lc,56)}</div><div style="font-size:11px;color:#5a6478;margin-bottom:4px">${s.score} / ${lvG} pts to next level</div><div class="bar"><div class="barf" style="width:${pct}%;background:linear-gradient(90deg,${lc},${lc}88)"></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px">${[["&#128293;"+s.streak,"Streak","#fb923c"],["&#11088;"+s.score,"Score","#fbbf24"],[done+"/"+units.length,"Units",lc]].map(([v,l,c])=>`<div style="background:#151828;border-radius:10px;padding:8px 4px;text-align:center"><div style="font-size:15px;font-weight:900;color:${c}">${v}</div><div style="font-size:9px;color:#5a6478;margin-top:1px">${l}</div></div>`).join("")}</div></div>
+  <div class="card"><div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:11px">Skills Overview</div>${[["&#128483; Speaking",s.speaking,"#00e5c3"],["&#128066; Listening",s.listening,"#7c6af7"],["&#128208; Grammar",s.grammar,"#fbbf24"],["&#128218; Vocabulary",s.vocabulary,"#34d399"]].map(([l,v,c])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:#e2e8f0">${l}</span><span style="color:${c};font-weight:700">${v}%</span></div><div class="bar"><div class="barf" style="width:${v}%;background:linear-gradient(90deg,${c},${c}77)"></div></div></div>`).join("")}</div>
+  <div class="card"><div style="font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:10px">${lv} Unit Tracker</div>${units.map((u,i)=>{const pr=p[u.id]||{};return`<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;padding:8px 9px;background:#151828;border-radius:10px"><div style="width:26px;height:26px;border-radius:50%;background:${pr.done?"rgba(52,211,153,.13)":"#0a0c1a"};border:2px solid ${pr.done?"#34d399":"#1e2035"};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${pr.done?"#34d399":"#5a6478"};flex-shrink:0">${pr.done?"&#10003;":i+1}</div><div style="flex:1"><div style="font-size:11px;font-weight:600;color:#e2e8f0">${u.ic} ${u.t}</div>${pr.att>0?`<div style="font-size:9px;color:#5a6478">${pr.att} attempt${pr.att>1?"s":""} &bull; Best ${pr.score}%</div>`:""}</div>${pr.score>0?ring(pr.score,pr.score>=70?"#34d399":"#fbbf24",30):""}</div>`;}).join("")}</div>
+  <div style="background:linear-gradient(135deg,rgba(0,229,195,.07),rgba(124,106,247,.05));border:1px solid rgba(0,229,195,.15);border-radius:16px;padding:13px"><div style="font-size:12px;font-weight:700;color:#00e5c3;margin-bottom:5px">&#128161; Coach Tip</div><div style="font-size:11px;color:#5a6478;line-height:1.8">Daily 15-min speaking beats hours of silent study. Try 1v1 conversations for fast fluency. Mock tests reveal real exam gaps!</div></div>`;
+}
+
+// ═══ AUTO-LOGIN ══════════════════════════════════════════════
+window.addEventListener("load",()=>{
+  const sess=localStorage.getItem("dc_sess"),k=localStorage.getItem("dc_ak");
+  if(k)AK=k;
+  if(sess){CU=sess;const setup=DB.g(sess,"setup",null);if(setup){US=setup;document.getElementById("authPage").style.display="none";launchApp();}else{document.getElementById("authPage").style.display="none";showSetup();}}
+});
+</script>
+</body>
+</html>
